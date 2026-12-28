@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mifta Quest 26</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, sans-serif;
+      background: linear-gradient(135deg, #e8f6ec, #dff2e6, #edf8f0);
+      display: flex; align-items: center; justify-content: center; padding: 18px; color: #231f38;
+    }
+    .shell {
+      width: 100%; max-width: 680px; background: #fff; border: 3px solid #ff9ec7;
+      border-radius: 26px; padding: 24px; box-shadow: 0 14px 0 #f3b8d2;
+    }
+    .hud {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 800; color: #b81d5c; margin-bottom: 12px;
+    }
+    .music-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #fff5f9; border: 2px solid #ffc2d9; border-radius: 16px;
+      padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
+    }
+    .music-bar button, .music-bar label {
+      margin: 0; padding: 7px 12px; font-size: 12px; border-radius: 11px; cursor: pointer;
+    }
+    .music-status { color: #5b5475; font-weight: 700; margin-left: auto; }
+    .lvl { display: none; }
+    .lvl.on { display: block; }
+    button, label.btn-file {
+      border: 0; border-radius: 14px; padding: 12px 18px; font-weight: 800; cursor: pointer;
+      background: #ff4d88; color: #fff; box-shadow: 0 4px 0 #b81d5c; margin-top: 8px; display: inline-block;
+    }
+    button.sec, label.btn-file.sec { background: #e7f3ff; color: #1d4ed8; box-shadow: 0 4px 0 #93c5fd; }
+    .cake {
+      display: flex; flex-direction: column; align-items: center; margin: 16px 0;
+      padding: 18px 14px 14px; border-radius: 20px;
+      background: radial-gradient(circle at top, #fffdf4, #fff0f6);
+      border: 2px dashed #ff9ec7; position: relative;
+    }
+    .cake-top-deco { font-size: 18px; letter-spacing: 8px; margin-bottom: 4px; }
+    .candles { display: flex; gap: 12px; margin-bottom: 6px; }
+    .candles button { margin: 0; padding: 6px 10px; background: #ffd43b; color: #231f38; box-shadow: 0 3px 0 #e67700; }
+    .tier {
+      height: 34px; border-radius: 14px 14px 8px 8px; margin-top: -2px;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 4px;
+      border-top: 6px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+    }
+    .t1 { width: 135px; background: linear-gradient(90deg, #ff758f, #ff9ebb, #ff758f); }
+    .t2 { width: 195px; background: linear-gradient(90deg, #ffd43b, #ffe066, #ffd43b); color: #5c3d00; }
+    .t3 { width: 255px; background: linear-gradient(90deg, #4dabf7, #74c0fc, #4dabf7); }
+    .plate { width: 286px; height: 14px; border-radius: 999px; background: #e9ecef; margin-top: 3px; }
+    .box { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fff5f9; border: 2px solid #ffc2d9; }
+    .row { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .mem-card {
+      margin: 0; height: 64px; font-size: 24px;
+      background: #fff0f6; color: #231f38; border: 2px solid #ff9ec7; box-shadow: 0 4px 0 #f3b8d2;
+    }
+    .mem-card.open, .mem-card.matched { background: #e8f6ec; border-color: #51cf66; box-shadow: 0 4px 0 #8ce99a; }
+    .wheel-wrap { display: flex; flex-direction: column; align-items: center; margin: 14px 0; position: relative; }
+    .pointer { font-size: 28px; line-height: 1; margin-bottom: -8px; z-index: 2; }
+    .wheel-big {
+      width: 190px; height: 190px; border-radius: 50%;
+      border: 7px solid #ff4d88;
+      background: conic-gradient(
+        #ffc9de 0 90deg,
+        #fff3bf 90deg 180deg,
+        #d3f9d8 180deg 270deg,
+        #d0ebff 270deg 360deg
+      );
+      display: grid; place-items: center; font-size: 46px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+      transition: transform 1.6s cubic-bezier(0.18, 0.89, 0.32, 1);
+    }
+    .couple-box {
+      margin-top: 14px; padding: 12px; border-radius: 16px;
+      background: #f4fbf6; border: 2px solid #b2f2bb;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .couple-frame {
+      width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
+      border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      background: #e8f6ec; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .couple-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .couple-placeholder { font-size: 24px; color: #2b8a3e; font-weight: 700; text-align: center; padding: 6px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hud">
+      <span id="lbl">STAGE 1 / 13</span>
+      <span id="xp">⭐ 0 XP</span>
+    </div>
+
+    <div class="music-bar">
+      <button type="button" id="btnToggle" onclick="toggleMusic()">▶️ Play</button>
+      <button type="button" class="sec" onclick="useSynth()">🎵 Jingle Synth</button>
+      <label class="btn-file sec">
+        📂 Pilih MP3
+        <input type="file" id="mp3Input" accept="audio/*" hidden onchange="loadMp3(event)" />
+      </label>
+      <span class="music-status" id="musicStatus">Mode: Jingle Synth</span>
+    </div>
+
+    <div class="lvl on" id="s1">
+      <h1>Mifta Quest 26! 🎮✨</h1>
+      <div class="couple-box" style="margin-bottom:14px;">
+        <div class="couple-frame">
+          <img id="soloImg" src="foto-sendiri.jpg" alt="Foto" onload="showImg('soloImg','soloPlaceholder')" onerror="hideImg('soloImg','soloPlaceholder')" />
+          <div class="couple-placeholder" id="soloPlaceholder">📷</div>
+        </div>
+        <div>
+          <label class="btn-file sec" style="margin-top:0;cursor:pointer;">
+            📷 Pasang Foto
+            <input type="file" accept="image/*" hidden onchange="loadPhoto(event, 'soloPhoto', 'soloImg', 'soloPlaceholder')" />
+          </label>
+        </div>
+      </div>
+      <p>Petualangan 13 stage penuh warna dari Ima. Tekan Start Game buat mulai!</p>
+      <button type="button" onclick="go(2, 10)">Start Game 🚀</button>
+    </div>
+
+    <div class="lvl" id="s2">
+      <h2>Stage 2: Trivia</h2>
+      <p>Ultah ke berapa?</p>
+      <button type="button" class="sec" onclick="msg('m2','Coba lagi!',0)">24</button>
+      <button type="button" class="sec" onclick="msg('m2','GG! 26 tahun 🎉',15)">26</button>
+      <button type="button" class="sec" onclick="msg('m2','Bukan 30!',0)">30</button>
+      <div class="box" id="m2">Pilih jawaban.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(1,0)">Back</button><button type="button" onclick="go(3,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s3">
+      <h2>Stage 3: Hutan Balon</h2>
+      <button type="button" class="sec" onclick="msg('m3','Kosong 💨',0)">🎈</button>
+      <button type="button" class="sec" onclick="msg('m3','Ketemu Kunci Emas 🔑!',25)">🎈</button>
+      <button type="button" class="sec" onclick="msg('m3','Kosong 💨',0)">🎈</button>
+      <div class="box" id="m3">Cari kuncinya.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(2,0)">Back</button><button type="button" onclick="go(4,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s4">
+      <h2>Stage 4: Teman Cerita</h2>
+      <button type="button" class="sec" onclick="msg('m4','Ima: teman kerja & jajan 💖',15)">Ima</button>
+      <button type="button" class="sec" onclick="msg('m4','BOT SeaTalk: jangan lupa absen!',10)">BOT SeaTalk</button>
+      <div class="box" id="m4">Pilih satu.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(3,0)">Back</button><button type="button" onclick="go(5,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s5">
+      <h2>Stage 5: Tangkap Hati</h2>
+      <button type="button" onclick="hati()">Tangkap 💖</button>
+      <div class="box" id="m5">0 / 5</div>
+      <div class="row"><button type="button" class="sec" onclick="go(4,0)">Back</button><button type="button" onclick="go(6,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s6">
+      <h2>Stage 6: Kode 26</h2>
+      <input id="kode" placeholder="26" style="padding:10px;border-radius:10px;border:2px solid #ff9ec7;">
+      <button type="button" onclick="cekKode()">Buka</button>
+      <div class="box" id="m6">Ketik 26.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(5,0)">Back</button><button type="button" onclick="go(7,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s7">
+      <h2>Stage 7: Kotak Kado</h2>
+      <button type="button" class="sec" onclick="msg('m7','🍰🍵 Kado 1: Kue hijau!',20)">Kado 1</button>
+      <button type="button" class="sec" onclick="msg('m7','🦭 Kado 2: Si dugong!',20)">Kado 2</button>
+      <div class="box" id="m7">Pilih kado.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(6,0)">Back</button><button type="button" onclick="go(8,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s8">
+      <h2>Stage 8: Tiup Lilin Kue</h2>
+      <div class="cake">
+        <div class="cake-top-deco">✨🍓🎀✨</div>
+        <div class="candles">
+          <button type="button" onclick="tiup(this)">🔥</button>
+          <button type="button" onclick="tiup(this)">🔥</button>
+          <button type="button" onclick="tiup(this)">🔥</button>
+          <button type="button" onclick="tiup(this)">🔥</button>
+          <button type="button" onclick="tiup(this)">🔥</button>
+        </div>
+        <div class="tier t1">• • •</div>
+        <div class="tier t2">★ ★ ★ ★</div>
+        <div class="tier t3">♥ ♥ ♥ ♥ ♥</div>
+        <div class="plate"></div>
+      </div>
+      <div class="box" id="m8">Klik lilin sampai padam.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(7,0)">Back</button><button type="button" onclick="go(9,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s9">
+      <h2>Stage 9: Kenangan</h2>
+      <div class="box">Senyum 26 🌿 — siap lanjut ke memory!</div>
+      <div class="row"><button type="button" class="sec" onclick="go(8,0)">Back</button><button type="button" onclick="go(10,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s10">
+      <h2>Stage 10: Cocokkan</h2>
+      <p>Buka dua kartu yang sama buat mencocokkan.</p>
+      <div class="mem-grid" id="memGrid"></div>
+      <div class="box" id="m10">Cocok: 0 / 4 pasang.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(9,0)">Back</button><button type="button" onclick="go(11,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s11">
+      <h2>Stage 11: Puzzle Kata Rahasia</h2>
+      <p>Susun 2 kata rahasia dengan klik tile hurufnya:</p>
+
+      <div class="box" style="margin-bottom:12px;">
+        <div style="font-weight:800;margin-bottom:6px;">Kata 1 (6 huruf): <span id="ans1">-</span></div>
+        <div id="tiles1" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="sec" onclick="resetPuzzle(1)">Reset</button>
+          <button type="button" onclick="checkPuzzle(1, 'SAMBAT')">Cek SAMBAT</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div style="font-weight:800;margin-bottom:6px;">Kata 2 (5 huruf): <span id="ans2">-</span></div>
+        <div id="tiles2" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="sec" onclick="resetPuzzle(2)">Reset</button>
+          <button type="button" onclick="checkPuzzle(2, 'MISUH')">Cek MISUH</button>
+        </div>
+      </div>
+
+      <div class="box" id="m11">Belum selesai.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(10,0)">Back</button><button type="button" onclick="go(12,10)">Next</button></div>
+    </div>
+
+    <div class="lvl" id="s12">
+      <h2>Stage 12: Roda Doa</h2>
+      <div class="wheel-wrap">
+        <div class="pointer">▼</div>
+        <div class="wheel-big" id="wheelBig">🎡</div>
+      </div>
+      <button type="button" onclick="putarRoda()">Putar 🎡</button>
+      <div class="box" id="m12">Belum diputar.</div>
+      <div class="row"><button type="button" class="sec" onclick="go(11,0)">Back</button><button type="button" onclick="go(13,10)">Final</button></div>
+    </div>
+
+    <div class="lvl" id="s13">
+      <h2>Stage 13: Surat dari Ima 🏆</h2>
+      <div class="box" style="white-space:pre-line;">Dari ima
+happy 26 th🎈🫂🎊🎈🎈❤️‍🔥❤️‍🔥🎈❤️‍🔥
+selamat menuaaaaa miftaa, terimakasi sudah bertahan sejauh ini, terimakasih sudah kuat sejauh ini, terimakasi kamu sudah hebat, panjang umur yaa, sehat selalu, dilancarkan semua kegiatan kamu, selalu dikelilingi orang baik, semangatt ya cinta untuk menghadapi semua tantangan di tahun depan dan tahun tahun berikutnyaaa, terus jadi orang baik yaa, terimakasi juga sudah mau jadi teman kerja, main, susah atau senang❤️‍🔥❤️‍🔥 jangan cengeng jugaa ya cantik soalnya kalau kamu nangis ditempat kerja nanti tydak ada yang peluk lagi hihi ;)
+terimakasihh sudah mau bareng bareng selama 2 tahun lebih ini, kamu juga sudah mengajarkan aku banyak hal, terimakasii ya buat semua kebaikanmu, kesabaranmu, pelukanmu, puk pukmu, jajanmu, semua terimakasii yaaa cintaaa.
+walaupun ditahun depan aku udah ga bisa nemenin kamu lagi di tempat kerja, ga bisa nemenin sholat juga, ga bisa nemenin makan, jajan, ke kamar mandi dan lainnya, kita masih bisa main bareng kok hehe🫰🫰🫰
+semoga semua impian kita taun depan tercapai yaa, kita pisah dulu sementaraaa, nanti bareng-bareng lagi.
+ini harusnya jadi ucapan ulang tahun, tapi jadinya kemana mana wkwk😭
+dahh, loveyouu❤️‍🔥❤️‍🔥🥰🎈</div>
+
+      <div class="couple-box">
+        <div class="couple-frame">
+          <img id="coupleImg" src="foto-berdua.jpg" alt="Foto" onload="showImg('coupleImg','couplePlaceholder')" onerror="hideImg('coupleImg','couplePlaceholder')" />
+          <div class="couple-placeholder" id="couplePlaceholder">📷</div>
+        </div>
+        <div>
+          <label class="btn-file sec" style="margin-top:0;cursor:pointer;">
+            📷 Pasang Foto
+            <input type="file" accept="image/*" hidden onchange="loadPhoto(event, 'couplePhoto', 'coupleImg', 'couplePlaceholder')" />
+          </label>
+        </div>
+      </div>
+
+      <div class="row"><button type="button" class="sec" onclick="go(1,0)">Play Again 🔄</button></div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop src="semua-aku-dirayakan.mp3"></audio>
+
+  <script>
+    let score = 0, h = 0, padam = 0;
+    function add(p){ score += p || 0; document.getElementById('xp').textContent = '⭐ ' + score + ' XP'; }
+    function go(n, p){
+      add(p);
+      for(let i=1;i<=13;i++) document.getElementById('s'+i).classList.toggle('on', i===n);
+      document.getElementById('lbl').textContent = 'STAGE ' + n + ' / 13';
+    }
+    function msg(id, t, p){ add(p); document.getElementById(id).textContent = t; }
+    function hati(){ if(h<5){ h++; add(10); } document.getElementById('m5').textContent = h + ' / 5 ' + '💖'.repeat(h); }
+    function cekKode(){ const ok = document.getElementById('kode').value.trim()==='26'; if(ok) add(25); document.getElementById('m6').textContent = ok?'Terbuka!':'Coba 26'; }
+    function tiup(btn){ if(btn.textContent==='🔥'){ btn.textContent='💨'; padam++; add(10); document.getElementById('m8').textContent = padam>=5?'Semua lilin padam ✨':'Padam: '+padam+'/5'; } }
+
+    // Stage 10: buka-buka cocokin
+    const pairIcons = ['🎈','🍰','🦭','💖','🎈','🍰','🦭','💖'].sort(() => Math.random() - 0.5);
+    const memGrid = document.getElementById('memGrid');
+    let firstCard = null, lockMem = false, matchedCount = 0;
+    pairIcons.forEach((icon) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mem-card';
+      btn.textContent = '?';
+      btn.addEventListener('click', () => {
+        if (lockMem || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+        btn.classList.add('open');
+        btn.textContent = icon;
+        if (!firstCard) { firstCard = btn; return; }
+        if (firstCard.textContent === btn.textContent) {
+          firstCard.classList.add('matched');
+          btn.classList.add('matched');
+          matchedCount++;
+          add(20);
+          firstCard = null;
+          document.getElementById('m10').textContent = matchedCount === 4
+            ? 'Semua 4 pasang cocok! 🎉'
+            : 'Cocok: ' + matchedCount + ' / 4 pasang.';
+        } else {
+          lockMem = true;
+          const prev = firstCard;
+          setTimeout(() => {
+            prev.classList.remove('open');
+            btn.classList.remove('open');
+            prev.textContent = '?';
+            btn.textContent = '?';
+            firstCard = null;
+            lockMem = false;
+          }, 550);
+        }
+      });
+      memGrid.appendChild(btn);
+    });
+
+    // Stage 11: puzzle huruf SAMBAT & MISUH
+    const puzzleData = {
+      1: { letters: ['A', 'T', 'S', 'B', 'A', 'M'], picked: [], done: false },
+      2: { letters: ['H', 'M', 'U', 'S', 'I'], picked: [], done: false }
+    };
+
+    function renderPuzzle(num) {
+      const p = puzzleData[num];
+      const wrap = document.getElementById('tiles' + num);
+      const ans = document.getElementById('ans' + num);
+      if (!wrap || !ans) return;
+      ans.textContent = p.picked.length ? p.picked.map(x => x.ch).join('') : '-';
+      wrap.innerHTML = '';
+      p.letters.forEach((ch, idx) => {
+        const used = p.picked.some(x => x.idx === idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sec';
+        btn.textContent = ch;
+        btn.style.margin = '0';
+        btn.style.opacity = used ? '0.35' : '1';
+        btn.disabled = used;
+        btn.onclick = () => {
+          p.picked.push({ idx, ch });
+          renderPuzzle(num);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function resetPuzzle(num) {
+      puzzleData[num].picked = [];
+      renderPuzzle(num);
+    }
+
+    function checkPuzzle(num, target) {
+      const p = puzzleData[num];
+      const word = p.picked.map(x => x.ch).join('');
+      const box = document.getElementById('m11');
+      if (word === target) {
+        if (!p.done) { p.done = true; add(25); }
+        box.textContent = (puzzleData[1].done && puzzleData[2].done)
+          ? 'Mantap! SAMBAT & MISUH lengkap 🎉'
+          : 'Sip, ' + target + ' bener! Lanjut kata satunya.';
+      } else {
+        box.textContent = 'Belum pas buat ' + target + ', klik Reset lalu coba lagi.';
+      }
+    }
+
+    renderPuzzle(1);
+    renderPuzzle(2);
+
+    // Stage 12: roda putar besar
+    let wheelDeg = 0;
+    const wheelItems = [
+      'Sehat terus & makin tenang hatinya!',
+      'Semua impian tahun depan tercapai!',
+      'Selalu dikelilingi orang baik & tulus!',
+      'Makin banyak rezeki & jajan enak!'
+    ];
+    function putarRoda() {
+      const idx = Math.floor(Math.random() * wheelItems.length);
+      wheelDeg += 1080 + idx * 90 + Math.floor(Math.random() * 45);
+      document.getElementById('wheelBig').style.transform = 'rotate(' + wheelDeg + 'deg)';
+      add(25);
+      document.getElementById('m12').textContent = '✨ ' + wheelItems[idx];
+    }
+
+    // Penyimpanan permanen di browser (IndexedDB) untuk foto & MP3
+    const DB_NAME = 'MiftaQuest26DB';
+    const STORE_NAME = 'media';
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+      return dbPromise;
+    }
+
+    async function saveMedia(key, value) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, key);
+      } catch (err) {
+        console.warn('Gagal menyimpan ke IndexedDB:', err);
+      }
+    }
+
+    async function getMedia(key) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function showImg(imgId, placeholderId) {
+      const img = document.getElementById(imgId);
+      const ph = document.getElementById(placeholderId);
+      if (img) img.style.display = 'block';
+      if (ph) ph.style.display = 'none';
+    }
+
+    function hideImg(imgId, placeholderId) {
+      const img = document.getElementById(imgId);
+      const ph = document.getElementById(placeholderId);
+      if (img) img.style.display = 'none';
+      if (ph) ph.style.display = 'block';
+    }
+
+    function loadPhoto(e, key, imgId, placeholderId) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById(imgId);
+      img.src = URL.createObjectURL(file);
+      showImg(imgId, placeholderId);
+      saveMedia(key, file);
+    }
+
+    // Musik: Jingle Synth (Web Audio) + MP3 lokal
+    const audioEl = document.getElementById('bgAudio');
+    const statusEl = document.getElementById('musicStatus');
+    const toggleBtn = document.getElementById('btnToggle');
+    let mode = 'synth';
+    let playing = false;
+    let ctx = null, timer = null, step = 0;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 880];
+
+    function playNote(freq) {
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    }
+
+    function startSynth() {
+      stopAll();
+      mode = 'synth';
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { statusEl.textContent = 'Synth tidak didukung'; return; }
+      ctx = ctx || new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      playing = true;
+      toggleBtn.textContent = '⏸️ Pause';
+      statusEl.textContent = 'Mode: Jingle Synth';
+      playNote(notes[step % notes.length]);
+      step++;
+      timer = setInterval(() => {
+        playNote(notes[step % notes.length]);
+        step++;
+      }, 340);
+    }
+
+    function stopAll() {
+      playing = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      audioEl.pause();
+      toggleBtn.textContent = '▶️ Play';
+    }
+
+    function useSynth() {
+      startSynth();
+    }
+
+    function loadMp3(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopAll();
+      mode = 'mp3';
+      audioEl.src = URL.createObjectURL(file);
+      saveMedia('bgMp3', { file: file, name: file.name });
+      audioEl.play().then(() => {
+        playing = true;
+        toggleBtn.textContent = '⏸️ Pause';
+        statusEl.textContent = 'MP3: ' + file.name;
+      }).catch(() => {
+        statusEl.textContent = 'MP3: ' + file.name + ' (klik Play)';
+      });
+    }
+
+    function toggleMusic() {
+      if (playing) { stopAll(); return; }
+      if (mode === 'mp3' && audioEl.src) {
+        audioEl.play().then(() => {
+          playing = true;
+          toggleBtn.textContent = '⏸️ Pause';
+        }).catch(() => startSynth());
+      } else {
+        startSynth();
+      }
+    }
+
+    // Muat kembali foto & MP3 yang sudah pernah disimpan
+    (async function restoreSavedMedia() {
+      const solo = await getMedia('soloPhoto');
+      if (solo) {
+        document.getElementById('soloImg').src = URL.createObjectURL(solo);
+        showImg('soloImg', 'soloPlaceholder');
+      }
+      const couple = await getMedia('couplePhoto');
+      if (couple) {
+        document.getElementById('coupleImg').src = URL.createObjectURL(couple);
+        showImg('coupleImg', 'couplePlaceholder');
+      }
+      const savedMp3 = await getMedia('bgMp3');
+      if (savedMp3 && savedMp3.file) {
+        mode = 'mp3';
+        audioEl.src = URL.createObjectURL(savedMp3.file);
+        statusEl.textContent = 'MP3: ' + savedMp3.name + ' (klik Play)';
+      }
+    })();
+  </script>
+</body>
+</html>
